@@ -271,8 +271,13 @@ import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrom
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
-import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import {
+  SidebarHeaderIconButton,
+  SidebarThreadHeader as UpstreamSidebarThreadHeader,
+} from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
+import { ConductorSidebarNav } from "../conductor/ConductorSidebarNav";
+import { conductorFlags } from "../conductor/flags";
 import {
   composerDraftHasUserContent,
   DraftId,
@@ -311,6 +316,10 @@ declare module "@tanstack/react-router" {
 }
 
 let nextFileDropNavigationId = 0;
+
+const SidebarThreadHeader = conductorFlags.upstreamSidebarHeader
+  ? UpstreamSidebarThreadHeader
+  : ConductorSidebarNav;
 
 function sameSidebarProviderEntries(
   left: ReadonlyMap<string, SidebarProviderEntry>,
