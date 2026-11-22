@@ -150,6 +150,11 @@ import {
   type TurnDiffSection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
+import {
+  ChangesList,
+  ChangesListToggle,
+  useChangesListView,
+} from "~/conductor/rightPanel/ChangesList";
 
 type DiffThemeType = "light" | "dark";
 const AUTOMATIC_BASE_REF = "__automatic_base_ref__";
@@ -1066,6 +1071,10 @@ export default function DiffPanel({
   const fileTreeEntries = fileTreeOpen
     ? diffFileTreeEntries(shownFileEntries.map((entry) => entry.fileDiff))
     : EMPTY_FILE_TREE_ENTRIES;
+  const changesListView = useChangesListView(
+    JSON.stringify([codeViewMountKey, selectedFilePath, selectedFileRevealRequestId]),
+    selectedFilePath !== null || toolCallSelection !== null,
+  );
   const codeViewReveal = useCodeViewFileReveal();
   // Lazy files that sat above the saved position load again only when asked for.
   const codeViewScroll = useCodeViewScrollRestore(
@@ -1880,6 +1889,12 @@ export default function DiffPanel({
           </SharedTooltipTrigger>
         )}
         {diffFileKeys.length > 0 && (
+          <ChangesListToggle
+            shown={changesListView.shown}
+            onShownChange={changesListView.setShown}
+          />
+        )}
+        {diffFileKeys.length > 0 && (
           <SharedTooltipTrigger
             render={
               <Toggle
@@ -1997,7 +2012,7 @@ export default function DiffPanel({
             ) : (lazySource || renderablePatch?.kind === "files") && !workerPoolReady ? (
               <DiffPanelLoadingState label={selectedPatchLoadingLabel} />
             ) : lazySource || renderablePatch?.kind === "files" ? (
-              <div className="flex min-h-0 flex-1 overflow-hidden">
+              <div className="relative flex min-h-0 flex-1 overflow-hidden">
                 <div
                   className="min-h-0 min-w-0 flex-1"
                   aria-keyshortcuts="Space Shift+Space"
@@ -2005,6 +2020,7 @@ export default function DiffPanel({
                   onTouchStartCapture={codeViewReveal.cancel}
                   onPointerDownCapture={codeViewReveal.cancel}
                   onKeyDownCapture={codeViewReveal.cancel}
+                  inert={changesListView.shown}
                   onClickCapture={(event) => {
                     const action = getDiffHeaderClickAction(event.nativeEvent);
                     if (action?.type === "open") openDiffFile(action.filePath);
@@ -2129,6 +2145,16 @@ export default function DiffPanel({
                       onSelectFile={revealDiffFile}
                     />
                   </FileExplorerPane>
+                ) : null}
+                {changesListView.shown ? (
+                  <ChangesList
+                    files={renderableFiles.filter(isFileShown)}
+                    stats={fileStats}
+                    onSelect={(path) => {
+                      changesListView.setShown(false);
+                      revealDiffFile(path);
+                    }}
+                  />
                 ) : null}
               </div>
             ) : (

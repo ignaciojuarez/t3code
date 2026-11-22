@@ -1,5 +1,7 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { previewRuntimeTabId } from "../../browser/previewRuntimeTabId";
+import type { ReactNode } from "react";
+import { PrStatusStrip, useThreadPrStripTarget } from "~/conductor/rightPanel/PrStatusStrip";
 import { usePreviewPanelInlineSize } from "../../hooks/usePreviewPanelInlineSize";
 import { useThreadPreviewState } from "../../previewStateStore";
 import { RightPanelSheet } from "../RightPanelSheet";
@@ -22,6 +24,8 @@ type ChatRightPanelProps = Omit<
   readonly widthStorageKey: string | undefined;
   readonly sheetAnimationDurationMs: number;
   readonly onCloseSheet: () => void;
+  /** The Conductor terminal dock, pinned to the bottom of the panel. */
+  readonly bottomDock?: ReactNode;
 };
 
 /**
@@ -39,6 +43,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     onCloseSheet,
     maximized,
     layoutControls,
+    bottomDock,
     ...tabs
   } = props;
   const inlineSize = usePreviewPanelInlineSize({
@@ -48,6 +53,10 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   const previewState = useThreadPreviewState(threadRef);
   const resolvePreviewRuntimeTabId = (tabId: string) =>
     previewRuntimeTabId(threadRef, previewState.serverEpoch, tabId);
+  const prStripTarget = useThreadPrStripTarget();
+  const header = prStripTarget ? (
+    <PrStatusStrip {...prStripTarget} inline={!sheet} maximized={maximized} />
+  ) : undefined;
   if (!sheet) {
     return (
       <RightPanelTabs
@@ -58,6 +67,10 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
         previewSessions={previewState.sessions}
         desktopByTabId={previewState.desktopByTabId}
         previewRuntimeTabId={resolvePreviewRuntimeTabId}
+        header={header}
+        reserveTitlebarControls={false}
+        layoutControls={maximized ? layoutControls : undefined}
+        footer={bottomDock}
       />
     );
   }
@@ -75,6 +88,8 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
         previewSessions={previewState.sessions}
         desktopByTabId={previewState.desktopByTabId}
         previewRuntimeTabId={resolvePreviewRuntimeTabId}
+        header={header}
+        footer={bottomDock}
       />
     </RightPanelSheet>
   );
