@@ -77,6 +77,7 @@ import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow, sameSnoozePresets } from "./SnoozePresetsSettings";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
+import { useConductorUpgrade } from "../../conductor/upgrade/useConductorUpgrade";
 import { managedTelemetryOffMessage, usePrimaryManagedPolicy } from "../../state/managedPolicy";
 import {
   getTextGenerationModelOptionsByInstance,
@@ -187,6 +188,7 @@ function AboutVersionSection() {
   const gt = useGT();
   const messages = useMessages();
   const updateState = useDesktopUpdateState();
+  const forkUpgrade = useConductorUpgrade(updateState);
   const [switchChannel, setSwitchChannel] = useState<DesktopUpdateChannel | null>(null);
   const [isUpdateActionPending, setIsUpdateActionPending] = useState(false);
   const { environments } = useEnvironments();
@@ -234,6 +236,14 @@ function AboutVersionSection() {
   const handleButtonClick = async () => {
     const bridge = window.desktopBridge;
     if (!bridge) return;
+
+    // Conductor: this fork never installs upstream builds; it starts the fork upgrade instead.
+    if (forkUpgrade) {
+      if (isUpdateActionPending) return;
+      setIsUpdateActionPending(true);
+      void forkUpgrade.start().finally(() => setIsUpdateActionPending(false));
+      return;
+    }
 
     const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
 
@@ -286,11 +296,12 @@ function AboutVersionSection() {
   const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
   const disabledReason = getDesktopUpdateDisabledReason(updateState, updatesDenial, messages);
   const buttonTooltip =
-    action === "none" && disabledReason !== null
+    forkUpgrade?.label ??
+    (action === "none" && disabledReason !== null
       ? null
       : updateState
         ? getDesktopUpdateButtonTooltip(updateState, messages)
-        : null;
+        : null);
   const buttonDisabled =
     action === "none"
       ? !canCheckForUpdate(updateState)
@@ -304,7 +315,10 @@ function AboutVersionSection() {
     ...(appOffTrack ? {} : { "up-to-date": gt`Up to Date` }),
   };
   const buttonLabel =
-    actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`;
+    forkUpgrade?.actionLabel ??
+    actionLabel[action] ??
+    statusLabel[updateState?.status ?? ""] ??
+    gt`Check for Updates`;
   const description =
     updateState?.status === "manual" && updateState.availableVersion && !updatesDenial ? (
       <>

@@ -9,6 +9,7 @@ import { getMessages, msg, T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { useConductorUpgrade } from "../../conductor/upgrade/useConductorUpgrade";
 import { isElectron } from "../../env";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -316,8 +317,12 @@ function SidebarUpdateControl() {
 
   const action = state ? resolveDesktopUpdateButtonAction(state) : "none";
   const isDownloading = state?.status === "downloading";
+  // Conductor: this fork never installs upstream builds; the pill starts the fork upgrade instead.
+  const forkUpgrade = useConductorUpgrade(state);
   const localUpdateVersion =
-    state && action !== "none" ? getDesktopUpdateDownloadedVersion(state) : null;
+    forkUpgrade === null && state && action !== "none"
+      ? getDesktopUpdateDownloadedVersion(state)
+      : null;
   // A ready installer stays on the version the user confirmed. Only a download refreshes the feed.
   const everything = useUpdateEverything(
     localUpdateVersion,
@@ -326,7 +331,7 @@ function SidebarUpdateControl() {
   );
   const checkProviderUpdates = useCheckProviderUpdates();
   const providerCheckFailed = useAtomValue(providerUpdateCheckFailedAtom);
-  const runsEverything = everything.hasUpdates && !isDownloading;
+  const runsEverything = forkUpgrade === null && everything.hasUpdates && !isDownloading;
   // A local update alone still confirms through the dialog when it would leave servers behind.
   const confirmsEverything =
     runsEverything ||
@@ -355,7 +360,7 @@ function SidebarUpdateControl() {
     ? everything.summary
     : showUpdateDetails
       ? state
-        ? getDesktopUpdateButtonTooltip(state, messages)
+        ? (forkUpgrade?.label ?? getDesktopUpdateButtonTooltip(state, messages))
         : gt`Update available`
       : showCheckIcon
         ? gt`Checking for updates…`
@@ -384,6 +389,12 @@ function SidebarUpdateControl() {
   const handleAction = async () => {
     const bridge = window.desktopBridge;
     if (isInteractionDisabled) return;
+
+    if (forkUpgrade) {
+      setIsActionPending(true);
+      void forkUpgrade.start().finally(() => setIsActionPending(false));
+      return;
+    }
 
     if (confirmsEverything) {
       setIsConfirmingEverything(true);
