@@ -83,6 +83,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "./ui/menu";
+import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { ComposerSurface } from "./chat/ComposerSurface";
@@ -101,7 +102,7 @@ export interface BranchToolbarHandle {
 }
 
 interface BranchToolbarProps {
-  layout?: "composer" | "panel";
+  layout?: "composer" | "panel" | "titlebar";
   panelSection?: "all" | "workspace" | "branch";
   forceNewWorktree?: boolean;
   ref?: Ref<BranchToolbarHandle>;
@@ -168,7 +169,7 @@ function showWorkspaceContextMenu(event: ReactMouseEvent, workspacePath: string)
 }
 
 interface RunContextSelectorProps {
-  displayMode?: "toolbar" | "panel";
+  displayMode?: "toolbar" | "panel" | "titlebar";
   workspaceRoot?: string;
   forceNewWorktree: boolean;
   /** False when the folder has no repository a worktree could come from. */
@@ -246,14 +247,17 @@ const RunContextSelector = memo(function RunContextSelector({
         ? resolveEnvModeLabel("worktree", m)
         : resolveCurrentWorkspaceLabel(activeWorktreePath, m);
   const isPanel = displayMode === "panel";
+  const isTitlebar = displayMode === "titlebar";
   const workspaceModesLocked = envModeLocked || !offersWorkspaceModes;
-  const isLocked = envLocked || (workspaceModesLocked && (!isPanel || !showEnvironmentPicker));
+  // The titlebar keeps its menu when locked: its disabled items still show where the thread runs.
+  const isLocked =
+    !isTitlebar && (envLocked || (workspaceModesLocked && (!isPanel || !showEnvironmentPicker)));
   const workspacePath =
     forceNewWorktree || (effectiveEnvMode === "worktree" && !activeWorktreePath)
       ? null
       : (activeWorktreePath ?? workspaceRoot);
   const handleContextMenu = (event: ReactMouseEvent) => {
-    if (isPanel && workspacePath) {
+    if ((isPanel || isTitlebar) && workspacePath) {
       showWorkspaceContextMenu(event, workspacePath);
     }
   };
@@ -293,10 +297,22 @@ const RunContextSelector = memo(function RunContextSelector({
     </SharedTooltipTrigger>
   );
   const icon = showEnvironmentIndicator ? environmentIcon : workspaceIcon;
+  const titlebarIcon = autoEnvironmentLabel ? (
+    <ScaleIcon aria-hidden="true" />
+  ) : showEnvironmentIndicator ? (
+    <EnvironmentMachineIcon kind={activeEnvironment?.machine ?? "server"} aria-hidden="true" />
+  ) : (
+    <WorkspaceIcon aria-hidden="true" />
+  );
+  const runContextLabel = gt("Run context: {context}", {
+    context: [autoEnvironmentLabel ?? activeEnvironment?.label, workspaceLabel]
+      .filter(Boolean)
+      .join(", "),
+  });
   const triggerContent = (
     <>
       {icon}
-      <ComposerContextLabel displayMode={displayMode}>
+      <ComposerContextLabel displayMode={isPanel ? "panel" : "toolbar"}>
         {autoEnvironmentLabel ??
           (showEnvironmentIndicator ? (activeEnvironment?.label ?? gt`Run on`) : workspaceLabel)}
       </ComposerContextLabel>
@@ -314,15 +330,7 @@ const RunContextSelector = memo(function RunContextSelector({
           isPanel && THREAD_DETAILS_PANEL_LOCKED_ROW_CLASS,
         )}
         onContextMenu={handleContextMenu}
-        aria-label={
-          isPanel
-            ? gt`Run context: ${{
-                context: [autoEnvironmentLabel ?? activeEnvironment?.label, workspaceLabel]
-                  .filter(Boolean)
-                  .join(", "),
-              }}`
-            : undefined
-        }
+        aria-label={isPanel ? runContextLabel : undefined}
         data-composer-context-control
       >
         {triggerContent}
@@ -330,39 +338,56 @@ const RunContextSelector = memo(function RunContextSelector({
     );
   }
 
+  const menuTrigger = (
+    <MenuTrigger
+      render={
+        isTitlebar ? (
+          <Button variant="outline" size="icon-compact" data-toolbar-control="" />
+        ) : isPanel ? (
+          <ThreadDetailsControl part="select" />
+        ) : (
+          <ComposerControl size="xs" />
+        )
+      }
+      className={
+        isPanel || isTitlebar ? undefined : "min-w-0 max-w-[48%] flex-initial justify-start"
+      }
+      onContextMenu={handleContextMenu}
+      onMouseDownCapture={
+        isPanel
+          ? (event) => {
+              if (event.button !== 0 || event.ctrlKey) event.stopPropagation();
+            }
+          : undefined
+      }
+      aria-label={isPanel || isTitlebar ? runContextLabel : undefined}
+      data-composer-context-control
+      data-composer-shortcut={[
+        showEnvironmentPicker && !envLocked ? "composer.host" : "",
+        !workspaceModesLocked ? "composer.workspace" : "",
+      ].join(" ")}
+    >
+      {isTitlebar ? titlebarIcon : triggerContent}
+    </MenuTrigger>
+  );
+
   return (
     <Menu open={menuOpen} onOpenChange={setMenuOpen}>
-      <MenuTrigger
-        render={isPanel ? <ThreadDetailsControl part="select" /> : <ComposerControl size="xs" />}
-        className={isPanel ? undefined : "min-w-0 max-w-[48%] flex-initial justify-start"}
-        onContextMenu={handleContextMenu}
-        onMouseDownCapture={
-          isPanel
-            ? (event) => {
-                if (event.button !== 0 || event.ctrlKey) event.stopPropagation();
-              }
-            : undefined
-        }
-        aria-label={
-          isPanel
-            ? gt`Run context: ${{
-                context: [autoEnvironmentLabel ?? activeEnvironment?.label, workspaceLabel]
-                  .filter(Boolean)
-                  .join(", "),
-              }}`
-            : undefined
-        }
-        data-composer-context-control
-        data-composer-shortcut={[
-          showEnvironmentPicker && !envLocked ? "composer.host" : "",
-          !workspaceModesLocked ? "composer.workspace" : "",
-        ].join(" ")}
-      >
-        {triggerContent}
-      </MenuTrigger>
+      {isTitlebar ? (
+        <Tooltip>
+          <TooltipTrigger render={menuTrigger} />
+          <TooltipPopup side="bottom">
+            {autoEnvironmentLabel ??
+              (showEnvironmentIndicator ? activeEnvironment?.label : workspaceLabel) ??
+              gt`Run on`}
+          </TooltipPopup>
+        </Tooltip>
+      ) : (
+        menuTrigger
+      )}
       <MenuPopup
-        align="start"
-        side={isPanel ? "bottom" : "top"}
+        align={isTitlebar ? "end" : "start"}
+        side={isPanel || isTitlebar ? "bottom" : "top"}
         className={
           isPanel
             ? "w-(--anchor-width)"
@@ -379,7 +404,7 @@ const RunContextSelector = memo(function RunContextSelector({
             (env) => setEnvironmentPinned(env.environmentId, !env.pinned),
           )
         }
-        {...(!isPanel ? composerFloatingLayerProps : {})}
+        {...(!isPanel && !isTitlebar ? composerFloatingLayerProps : {})}
       >
         {availableEnvironments &&
         ((showEnvironmentPicker && onEnvironmentChange) || addTargets.length > 0) ? (
@@ -455,7 +480,7 @@ const RunContextSelector = memo(function RunContextSelector({
                       </span>
                     </span>
                   </MenuSubTrigger>
-                  <MenuSubPopup {...(!isPanel ? composerFloatingLayerProps : {})}>
+                  <MenuSubPopup {...(!isPanel && !isTitlebar ? composerFloatingLayerProps : {})}>
                     {addTargets.map((target) => (
                       <MenuItem
                         key={target.environmentId}
@@ -790,12 +815,16 @@ export const BranchToolbar = memo(function BranchToolbar({
     !envModeLocked &&
     (activeProject.trackedFolders?.length ?? 0) > 0;
 
-  if (layout === "panel") {
+  // The titlebar shows only the run context, as one control in the bar's row.
+  if (layout === "panel" || layout === "titlebar") {
     return (
-      <div className="flex w-full flex-col" data-thread-panel-run-context>
+      <div
+        className={layout === "titlebar" ? "contents" : "flex w-full flex-col"}
+        data-thread-panel-run-context
+      >
         {panelSection !== "branch" ? (
           <RunContextSelector
-            displayMode="panel"
+            displayMode={layout}
             workspaceRoot={activeProject.workspaceRoot}
             forceNewWorktree={forceNewWorktree}
             offersWorkspaceModes={showGitControls}
@@ -818,7 +847,7 @@ export const BranchToolbar = memo(function BranchToolbar({
             onAddToMachine={onAddToMachine}
           />
         ) : null}
-        {panelSection !== "workspace" ? (
+        {panelSection !== "workspace" && layout === "panel" ? (
           <BranchToolbarBranchSelector
             displayMode="panel"
             forceNewWorktree={forceNewWorktree}

@@ -327,6 +327,7 @@ it.each([
       </div>
     </RegistryContext.Provider>,
   );
+  await userEvent.click(screen.getByRole("button", { name: "Show diffs" }));
   await userEvent.click(screen.getByText(path, { exact: true }));
   const { activeSurfaceId } = selectThreadRightPanelState(
     useRightPanelStore.getState().byThreadKey,
@@ -438,6 +439,7 @@ it.each([false])(
         </div>
       </RegistryContext.Provider>,
     );
+    await userEvent.click(screen.getByRole("button", { name: "Show diffs" }));
     const toggle = screen.getByRole("button", { name: `Expand ${path}`, exact: true });
     await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(toggle);

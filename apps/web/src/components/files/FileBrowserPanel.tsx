@@ -26,12 +26,8 @@ import { useTheme } from "~/hooks/useTheme";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
 import { useFileContextMenu, type FileContextMenuAction } from "~/fileContextMenu";
 import { readLocalApi } from "~/localApi";
-import { T3_PIERRE_ICONS } from "~/pierre-icons";
-import {
-  PIERRE_TREE_UNSAFE_CSS,
-  pierreTreeStyle,
-  titleClippedPierreTreeRow,
-} from "~/pierre-tree-theme";
+import { pierreTreeStyle, titleClippedPierreTreeRow } from "~/pierre-tree-theme";
+import { CONDUCTOR_TREE_ICONS, CONDUCTOR_TREE_UNSAFE_CSS } from "~/conductor/rightPanel/treeIcons";
 
 import { joinHostPath } from "./filePath";
 import { isMarkdownPreviewFile } from "./filePreviewMode";
@@ -343,11 +339,11 @@ export default function FileBrowserPanel({
       },
     },
     dragAndDrop: { canDrop: () => false },
-    density: "compact",
+    density: "default",
     fileTreeSearchMode: "hide-non-matches",
     flattenEmptyDirectories: true,
     initialExpansion: "closed",
-    icons: T3_PIERRE_ICONS,
+    icons: CONDUCTOR_TREE_ICONS,
     onSelectionChange: (selectedPaths) => {
       // Update drag selection even for reveals so subsequent drags cannot use stale paths.
       dragMention.handleSelectionChange(selectedPaths);
@@ -376,7 +372,7 @@ export default function FileBrowserPanel({
     onSearchChange: (value) => {
       if (value === null && !rebuildingTreeRef.current) setQuery("");
     },
-    unsafeCSS: PIERRE_TREE_UNSAFE_CSS,
+    unsafeCSS: CONDUCTOR_TREE_UNSAFE_CSS,
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- makes the Pierre tree model re-render row decorations when loading directories change
   useEffect(() => {
