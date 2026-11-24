@@ -46,6 +46,11 @@ vi.mock("~/fileContextMenu", () => ({
 const downloadFile = vi.fn();
 vi.mock("./useFileDownload", () => ({ useFileDownload: () => downloadFile }));
 vi.mock("~/hooks/useWorkspaceMutationRefresh", () => ({ useWorkspaceMutationRefresh: () => {} }));
+// Conductor: these cover upstream's always-visible search row; the fork's hidden row has its own test.
+vi.mock("~/conductor/flags", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("~/conductor/flags")>();
+  return { conductorFlags: { ...actual.conductorFlags, filesSearchRow: true } };
+});
 
 function findTreeRow(path: string): HTMLElement | null {
   for (const host of document.querySelectorAll("*")) {
