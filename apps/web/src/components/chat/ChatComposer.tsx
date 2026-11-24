@@ -186,6 +186,7 @@ import {
   ComposerSpeechControls,
   ComposerSpeechNotice,
 } from "./ComposerSpeechButton";
+import { conductorFlags } from "~/conductor/flags";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import { shortcutLabelForCommand, type ShortcutMatchContext } from "../../keybindings";
 import {
@@ -2419,6 +2420,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           onCancelDownload={() => void speechInput.setup.cancelDownload()}
           onSkipPostProcessing={() => speechInput.skipPostProcessing()}
         />
+        {/* Conductor: no idle mic button; the dictation shortcut still records. */}
+        {conductorFlags.composerMicButton ||
+        speechInput.state.phase !== "idle" ||
+        speechDownload !== null ? (
         <ComposerSpeechControls
           floatingStatus
           download={speechDownload}
@@ -2431,6 +2436,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           onCancel={() => speechInput.cancel()}
           onSkipPostProcessing={() => speechInput.skipPostProcessing()}
         />
+        ) : null}
       </>
     ) : null;
 
