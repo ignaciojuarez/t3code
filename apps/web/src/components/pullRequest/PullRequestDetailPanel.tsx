@@ -125,6 +125,7 @@ import {
 } from "./PullRequestDetailActions";
 import { PullRequestBaseBranch } from "./PullRequestBaseBranch";
 import { PullRequestDetailCrumbs } from "./PullRequestDetailCrumbs";
+import { conductorFlags } from "~/conductor/flags";
 import { PullRequestTitleEditor } from "./PullRequestTitleEditor";
 import { PullRequestActivityUnavailableState } from "./PullRequestActivityUnavailableState";
 import { SourceControlAppAccessNotice } from "../SourceControlAppAccessNotice";
@@ -1797,37 +1798,10 @@ export function PullRequestDetailPanel({
   const detailFailure = detailQuery.failure;
   const settingsProvider = pullRequestAuthenticationSettingsProvider(detailFailure);
 
-  return (
-    <div className="relative flex h-full min-h-0 w-full flex-col bg-background">
-      {threadPickerOpen && detail ? (
-        <PullRequestThreadLinks
-          key={`${environmentId}:${detail.url}`}
-          display="picker"
-          environmentId={environmentId}
-          reference={reference}
-          url={detail.url}
-          threadRef={null}
-          onPickerOpenChange={setThreadPickerOpen}
-        />
-      ) : null}
-      <div
-        className={cn(
-          "@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2",
-          detail && "border-b border-border/60",
-          !detail && !onClose && "hidden",
-        )}
-      >
-        <PullRequestDetailCrumbs
-          detail={detail}
-          threadRef={threadRef}
-          toneClassName={statePresentation?.toneClassName ?? null}
-          condensed={condensed}
-          repositoryUrl={repositoryUrl}
-          openOnHostText={openOnHostText}
-          onBack={onBack}
-        />
-        <div className="mr-4 flex h-7 shrink-0 select-none items-center justify-end gap-1">
-          {detail ? (
+  // Conductor: the thread's own pull request shows its number and merge in the PR strip above
+  // the panel, so its repository row and merge button go; the rest sits on the author line.
+  const stripOwnsHeader = context === "thread" && !conductorFlags.prPanelHeaderRow;
+  const headerActions = detail ? (
             <>
               {detail.visibility === "private" ? <PullRequestPrivateBadge /> : null}
               {context === "page" ? (
@@ -1896,6 +1870,7 @@ export function PullRequestDetailPanel({
                   onApproved={refreshDetail}
                 />
               ) : null}
+              {stripOwnsHeader ? null : (
               <PullRequestPrimaryAction
                 mergeBlockedReason={mergeBlockedReason}
                 pullRequestKey={pullRequestKey}
@@ -1910,7 +1885,8 @@ export function PullRequestDetailPanel({
                 perform={perform}
                 resolveConflicts={resolveConflictsControl}
               />
-              {checkoutControl}
+              )}
+              {stripOwnsHeader ? null : checkoutControl}
               <PullRequestActionsMenu
                 environmentId={environmentId}
                 reference={reference}
@@ -1960,25 +1936,61 @@ export function PullRequestDetailPanel({
                 copyReference={copyReference}
               />
             </>
-          ) : null}
-          {onClose ? (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={gt`Collapse ${select(
-                { term: changeRequestTermKind(terminology) },
-                {
-                  mr: "merge request",
-                  cr: "change request",
-                  other: "pull request",
-                },
-              )} panel`}
-              onClick={onClose}
-            >
-              <PanelRightIcon className="size-3.5" />
-            </Button>
-          ) : null}
-        </div>
+          ) : null;
+
+  return (
+    <div className="relative flex h-full min-h-0 w-full flex-col bg-background">
+      {threadPickerOpen && detail ? (
+        <PullRequestThreadLinks
+          key={`${environmentId}:${detail.url}`}
+          display="picker"
+          environmentId={environmentId}
+          reference={reference}
+          url={detail.url}
+          threadRef={null}
+          onPickerOpenChange={setThreadPickerOpen}
+        />
+      ) : null}
+      <div
+        className={cn(
+          "@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2",
+          detail && "border-b border-border/60",
+          !detail && !onClose && "hidden",
+        )}
+      >
+        {stripOwnsHeader ? null : (
+          <PullRequestDetailCrumbs
+            detail={detail}
+            threadRef={threadRef}
+            toneClassName={statePresentation?.toneClassName ?? null}
+            condensed={condensed}
+            repositoryUrl={repositoryUrl}
+            openOnHostText={openOnHostText}
+            onBack={onBack}
+          />
+        )}
+        {stripOwnsHeader && !onClose ? null : (
+          <div className="mr-4 flex h-7 shrink-0 select-none items-center justify-end gap-1">
+            {stripOwnsHeader ? null : headerActions}
+            {onClose ? (
+              <Button
+                size="icon-xs"
+                variant="ghost"
+                aria-label={gt`Collapse ${select(
+                  { term: changeRequestTermKind(terminology) },
+                  {
+                    mr: "merge request",
+                    cr: "change request",
+                    other: "pull request",
+                  },
+                )} panel`}
+                onClick={onClose}
+              >
+                <PanelRightIcon className="size-3.5" />
+              </Button>
+            ) : null}
+          </div>
+        )}
 
         <div
           className={cn(
@@ -2150,6 +2162,15 @@ export function PullRequestDetailPanel({
                     />
                   ) : null
                 }
+                {...(stripOwnsHeader
+                  ? {
+                      actions: (
+                        <span className="-my-1 flex shrink-0 items-center gap-1">
+                          {headerActions}
+                        </span>
+                      ),
+                    }
+                  : {})}
                 base={
                   <PullRequestBaseBranch
                     baseBranch={detail.baseBranch}
