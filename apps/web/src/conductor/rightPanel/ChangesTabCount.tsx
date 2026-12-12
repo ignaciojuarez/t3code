@@ -11,7 +11,7 @@ import { useProject, useQuietThreadShell } from "~/state/entities";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { useEnvironmentQuery } from "~/state/query";
 import { reviewEnvironment } from "~/state/review";
-import { revisionedQuery } from "~/state/revisionedQuery";
+import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 import { vcsEnvironment } from "~/state/vcs";
 
 import "./rightPanel.css";

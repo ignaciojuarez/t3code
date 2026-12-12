@@ -136,7 +136,7 @@ export function ConductorTopBarActions(props: ConductorTopBarActionsProps) {
 /** The environment and Open in rows, behind one icon so the bar stays quiet. */
 function MoreMenu({ children }: { children: ReactNode }) {
   const gt = useGT();
-  const label = gt("More", { $context: "chat top bar menu: environment and open in editor" });
+  const label = gt({ context: "chat top bar menu: environment and open in editor" })`More`;
   return (
     <Popover>
       <Tooltip>
@@ -194,8 +194,8 @@ function SubagentsPopover({
   const gt = useGT();
   const label =
     runningCount > 0
-      ? gt("Lineage · {runningCount} running", { runningCount })
-      : gt("Lineage", { $context: "thread details section: parent and child agents" });
+      ? gt`Lineage · ${{ runningCount }} running`
+      : gt({ context: "thread details section: parent and child agents" })`Lineage`;
   return (
     <Popover>
       <Tooltip>

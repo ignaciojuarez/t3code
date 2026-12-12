@@ -3,12 +3,26 @@ import { useGT } from "gt-react";
 import { ListIcon, SquareDotIcon, SquareMinusIcon, SquarePlusIcon } from "lucide-react";
 import { useState } from "react";
 
-import { formatCompactDiffCount } from "~/components/chat/DiffStatLabel";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { Toggle } from "~/components/ui/toggle-group";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 
 import { changedFileRows, type ChangedFileStatus } from "./changesList.logic";
 import "./rightPanel.css";
+
+function formatCompactDiffCount(value: number, decimal: Intl.NumberFormat): string {
+  if (value < 1000) return String(value);
+  if (value < 999_500) {
+    const k = value / 1000;
+    return `${k < 10 ? decimal.format(Math.round(value / 100) / 10) : Math.round(k)}k`;
+  }
+  if (value < 999_500_000) {
+    const m = value / 1_000_000;
+    return `${m < 10 ? decimal.format(Math.round(value / 100_000) / 10) : Math.round(m)}m`;
+  }
+  const b = value / 1_000_000_000;
+  return `${b < 10 ? decimal.format(Math.round(value / 100_000_000) / 10) : Math.round(b)}b`;
+}
 
 /**
  * Whether the Changes tab shows its file list or the diffs. Each new view key starts over: on the
@@ -31,8 +45,7 @@ const STATUS_ICONS = {
 function ChangedFileStatusIcon({ status }: { status: ChangedFileStatus }) {
   const gt = useGT();
   const Icon = STATUS_ICONS[status];
-  const label =
-    status === "added" ? gt("Added") : status === "deleted" ? gt("Deleted") : gt("Modified");
+  const label = status === "added" ? gt`Added` : status === "deleted" ? gt`Deleted` : gt`Modified`;
   return (
     <Icon
       role="img"
@@ -52,6 +65,7 @@ export function ChangesList({
   stats: ReadonlyMap<string, { readonly additions: number; readonly deletions: number }>;
   onSelect: (path: string) => void;
 }) {
+  const decimal = new Intl.NumberFormat(useFormattingLocale(), { maximumFractionDigits: 1 });
   return (
     <div className="absolute inset-0 z-10 overflow-y-auto bg-background px-1.5 py-1">
       {changedFileRows(files, stats).map((row) => (
@@ -74,12 +88,12 @@ export function ChangesList({
             <span className="flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
               {row.additions > 0 ? (
                 <span className="text-diff-addition-foreground">
-                  +{formatCompactDiffCount(row.additions)}
+                  +{formatCompactDiffCount(row.additions, decimal)}
                 </span>
               ) : null}
               {row.deletions > 0 ? (
                 <span className="text-diff-deletion-foreground">
-                  -{formatCompactDiffCount(row.deletions)}
+                  -{formatCompactDiffCount(row.deletions, decimal)}
                 </span>
               ) : null}
             </span>
@@ -100,7 +114,7 @@ export function ChangesListToggle({
   onShownChange: (shown: boolean) => void;
 }) {
   const gt = useGT();
-  const label = shown ? gt("Show diffs") : gt("Show changed files");
+  const label = shown ? gt`Show diffs` : gt`Show changed files`;
   return (
     <Tooltip>
       <TooltipTrigger

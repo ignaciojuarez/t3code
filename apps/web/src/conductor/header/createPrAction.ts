@@ -17,28 +17,28 @@ export function resolveConductorCreatePrAction(
   resolve: MessageResolver = m,
 ): GitQuickAction | null {
   if (gitStatus?.pr?.state === "open") return null;
-  const label = resolve(msg("Create PR", { $context: "button, opens a pull request" }));
+  const label = resolve(msg({ context: "button, opens a pull request" })`Create PR`);
   const unavailable = (hint: string): GitQuickAction => ({
     label,
     disabled: true,
     kind: "show_hint",
     hint,
   });
-  if (isBusy) return unavailable(resolve(msg("Git action in progress.")));
-  if (gitStatus === null) return unavailable(resolve(msg("Git status is unavailable.")));
+  if (isBusy) return unavailable(resolve(msg`Git action in progress.`));
+  if (gitStatus === null) return unavailable(resolve(msg`Git status is unavailable.`));
   if (gitStatus.refName === null) {
-    return unavailable(resolve(msg("Check out a branch before creating a pull request.")));
+    return unavailable(resolve(msg`Check out a branch before creating a pull request.`));
   }
   if (!gitStatus.hasUpstream && !hasPrimaryRemote) {
-    return unavailable(resolve(msg('Add an "origin" remote before creating a pull request.')));
+    return unavailable(resolve(msg`Add an "origin" remote before creating a pull request.`));
   }
   const isAhead = gitStatus.aheadCount > 0;
   const isBehind = gitStatus.behindCount > 0;
   if (isAhead && isBehind) {
-    return unavailable(resolve(msg("Branch has diverged from upstream. Rebase/merge first.")));
+    return unavailable(resolve(msg`Branch has diverged from upstream. Rebase/merge first.`));
   }
   if (isBehind) {
-    return unavailable(resolve(msg("Branch is behind upstream. Pull/rebase first.")));
+    return unavailable(resolve(msg`Branch is behind upstream. Pull/rebase first.`));
   }
   if (gitStatus.hasWorkingTreeChanges) {
     return { label, disabled: false, kind: "run_action", action: "commit_push_pr" };
@@ -46,5 +46,5 @@ export function resolveConductorCreatePrAction(
   if (isAhead || (gitStatus.aheadOfDefaultCount ?? 0) > 0) {
     return { label, disabled: false, kind: "run_action", action: "create_pr" };
   }
-  return unavailable(resolve(msg("No changes to open a pull request with yet.")));
+  return unavailable(resolve(msg`No changes to open a pull request with yet.`));
 }

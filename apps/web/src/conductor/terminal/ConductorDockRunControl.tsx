@@ -4,7 +4,7 @@ import ProjectScriptsControl, {
   type NewProjectScriptInput,
   type ProjectScriptActionResult,
 } from "~/components/ProjectScriptsControl";
-import { useT3ProjectFileScripts } from "~/hooks/useT3ProjectFileScripts";
+import { useT3ProjectFileState } from "~/hooks/useT3ProjectFileScripts";
 
 interface ConductorDockRunControlProps {
   readonly environmentId: EnvironmentId;
@@ -22,7 +22,7 @@ interface ConductorDockRunControlProps {
 
 /** The project script Run button in the terminal dock header, as in Conductor. */
 export function ConductorDockRunControl(props: ConductorDockRunControlProps) {
-  const fileScripts = useT3ProjectFileScripts(props.environmentId, props.gitCwd);
+  const { scripts: fileScripts } = useT3ProjectFileState(props.environmentId, props.gitCwd);
   return (
     <ProjectScriptsControl
       displayMode="titlebar"

@@ -304,11 +304,11 @@ const RunContextSelector = memo(function RunContextSelector({
   ) : (
     <WorkspaceIcon aria-hidden="true" />
   );
-  const runContextLabel = gt("Run context: {context}", {
+  const runContextLabel = gt`Run context: ${{
     context: [autoEnvironmentLabel ?? activeEnvironment?.label, workspaceLabel]
       .filter(Boolean)
       .join(", "),
-  });
+  }}`;
   const triggerContent = (
     <>
       {icon}
@@ -374,14 +374,15 @@ const RunContextSelector = memo(function RunContextSelector({
   return (
     <Menu open={menuOpen} onOpenChange={setMenuOpen}>
       {isTitlebar ? (
-        <Tooltip>
-          <TooltipTrigger render={menuTrigger} />
-          <TooltipPopup side="bottom">
-            {autoEnvironmentLabel ??
-              (showEnvironmentIndicator ? activeEnvironment?.label : workspaceLabel) ??
-              gt`Run on`}
-          </TooltipPopup>
-        </Tooltip>
+        <SharedTooltipTrigger
+          render={menuTrigger}
+          side="bottom"
+          label={
+            autoEnvironmentLabel ??
+            (showEnvironmentIndicator ? activeEnvironment?.label : workspaceLabel) ??
+            gt`Run on`
+          }
+        />
       ) : (
         menuTrigger
       )}
