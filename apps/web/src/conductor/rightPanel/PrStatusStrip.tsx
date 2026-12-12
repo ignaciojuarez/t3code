@@ -14,7 +14,7 @@ import {
 } from "@t3tools/client-runtime/thread-pull-requests";
 import type { ProjectId, PullRequestRef, ScopedThreadRef } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
-import { T, useGT, useMessages } from "gt-react";
+import { part, plural, select, T, useGT, useMessages } from "gt-react";
 import { ArrowUpIcon, ArrowUpRightIcon } from "lucide-react";
 import { useState, type MouseEvent } from "react";
 
@@ -241,22 +241,20 @@ export function PrStatusStrip({
     status === null
       ? null
       : status === "uncommitted"
-        ? gt("Uncommitted changes")
+        ? gt`Uncommitted changes`
         : status === "ahead"
-          ? gt("Ahead by {count, plural, one {# commit} other {# commits}}", {
-              count: aheadCount,
-            })
+          ? gt`Ahead by ${plural(
+              { count: aheadCount },
+              { one: part`${{ count: aheadCount }} commit`, other: part`${{ count: aheadCount }} commits` },
+            )}`
           : status === "ready"
-            ? gt("Ready to merge")
+            ? gt`Ready to merge`
             : status === "conflicts"
-              ? gt("Merge conflicts")
+              ? gt`Merge conflicts`
               : status === "checks-failing"
-                ? gt("{failed} / {total} checks failed", {
-                    failed: failedChecks,
-                    total: checks.length,
-                  })
+                ? gt`${{ failed: failedChecks }} / ${{ total: checks.length }} checks failed`
                 : status === "checks-pending"
-                  ? gt("Checks running")
+                  ? gt`Checks running`
                   : resolvePullRequestState({ state: state ?? "open", isDraft }, messages).label;
 
   const url = detail?.url ?? target.url;
@@ -291,9 +289,9 @@ export function PrStatusStrip({
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Action failed"),
+          title: gt`Action failed`,
           description:
-            thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt("An error occurred."),
+            thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`An error occurred.`,
           data: { threadRef },
         }),
       );
@@ -328,19 +326,18 @@ export function PrStatusStrip({
               rel="noreferrer"
               data-conductor-pr-chip
               className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border px-2 tabular-nums"
-              aria-label={gt(
-                "{term, select, mr {Merge request} cr {Change request} other {Pull request}} #{number}",
-                { term, number: target.number },
-              )}
+              aria-label={gt`${select(
+                { term },
+                { mr: "Merge request", cr: "Change request", other: "Pull request" },
+              )} #${{ number: target.number }}`}
               onClick={openPullRequest}
             />
           }
         >
           <span>
-            {gt("{term, select, mr {MR} cr {CR} other {PR}} #{number}", {
-              term,
+            {gt`${select({ term }, { mr: "MR", cr: "CR", other: "PR" })} #${{
               number: target.number,
-            })}
+            }}`}
           </span>
           <ArrowUpRightIcon aria-hidden className="size-3" />
         </TooltipTrigger>
@@ -366,13 +363,13 @@ export function PrStatusStrip({
             <ArrowUpIcon aria-hidden className="size-3.5" />
           ) : null}
           {status === "uncommitted"
-            ? gt("Commit and push")
-            : gt("Push", { $context: "verb, git action" })}
+            ? gt`Commit and push`
+            : gt({ context: "verb, git action" })`Push`}
         </button>
       ) : status === "checks-failing" || status === "conflicts" ? (
         // T3 Code's pull request view holds the fix-in-thread and conflict tools.
         <button type="button" data-conductor-pr-action onClick={openInApp}>
-          {status === "checks-failing" ? gt("Fix errors") : gt("Resolve conflicts")}
+          {status === "checks-failing" ? gt`Fix errors` : gt`Resolve conflicts`}
         </button>
       ) : status === "ready" ? (
         <button
@@ -384,24 +381,30 @@ export function PrStatusStrip({
         >
           <PullRequestGlyph.merged aria-hidden className="size-3.5" />
           {actionPending
-            ? gt("Merging...")
-            : gt("Merge", { $context: "verb, merges a pull request" })}
+            ? gt`Merging...`
+            : gt({ context: "verb, merges a pull request" })`Merge`}
         </button>
       ) : null}
       <AlertDialog open={confirmingMerge} onOpenChange={setConfirmingMerge}>
         <AlertDialogPopup>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {gt(
-                "Merge {term, select, mr {merge request} cr {change request} other {pull request}}?",
+              {gt`Merge ${select(
                 { term },
-              )}
+                { mr: "merge request", cr: "change request", other: "pull request" },
+              )}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {gt(
-                "This merges #{number} using {method, select, merge {merge} squash {squash} rebase {rebase} fastForward {fast-forward} other {merge}}.",
-                { number: target.number, method: mergeMethodKey },
-              )}
+              {gt`This merges #${{ number: target.number }} using ${select(
+                { method: mergeMethodKey },
+                {
+                  merge: "merge",
+                  squash: "squash",
+                  rebase: "rebase",
+                  fastForward: "fast-forward",
+                  other: "merge",
+                },
+              )}.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

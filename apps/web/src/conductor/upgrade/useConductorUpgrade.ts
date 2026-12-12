@@ -118,7 +118,7 @@ async function launchUpgradeThread(commands: UpgradeCommands, version: string) {
       environment?.connection.phase !== "connected" ||
       !appAtomRegistry.get(environmentShell.hasSnapshotAtom(environmentId))
     ) {
-      throw new Error(gt("This computer's T3 Code server is not connected yet."));
+      throw new Error(gt`This computer's T3 Code server is not connected yet.`);
     }
     projectRef = await findOrCreateForkProject(commands, environmentId);
     const { projectId } = projectRef;
@@ -136,7 +136,7 @@ async function launchUpgradeThread(commands: UpgradeCommands, version: string) {
     }
     const defaults = resolveLaunchDefaults(projectRef);
     if (defaults === null) {
-      throw new Error(gt("No model is available to run the fork upgrade."));
+      throw new Error(gt`No model is available to run the fork upgrade.`);
     }
     const threadId = newThreadId();
     const createdAt = new Date().toISOString();
@@ -167,8 +167,8 @@ async function launchUpgradeThread(commands: UpgradeCommands, version: string) {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: gt("Could not start the fork upgrade"),
-        description: thrownErrorMessage(error, m) ?? gt("An unexpected error occurred."),
+        title: gt`Could not start the fork upgrade`,
+        description: thrownErrorMessage(error, m) ?? gt`An unexpected error occurred.`,
       }),
     );
     if (projectRef !== null) await commands.openDraft(projectRef, { prompt }).catch(() => null);
@@ -185,8 +185,8 @@ export function useConductorUpgrade(state: DesktopUpdateState | null) {
   if (version === null) return null;
   return {
     version,
-    label: commands.gt("Upgrade fork to v{version}", { version }),
-    actionLabel: commands.gt("Upgrade fork"),
+    label: commands.gt`Upgrade fork to v${{ version }}`,
+    actionLabel: commands.gt`Upgrade fork`,
     start: () => launchUpgradeThread(commands, version),
   };
 }

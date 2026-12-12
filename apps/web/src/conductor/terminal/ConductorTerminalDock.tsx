@@ -79,7 +79,7 @@ export function ConductorTerminalDock({
         <button
           type="button"
           aria-expanded={expanded}
-          aria-label={expanded ? gt("Hide terminal") : gt("Show terminal")}
+          aria-label={expanded ? gt`Hide terminal` : gt`Show terminal`}
           onClick={onToggle}
           className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
@@ -98,7 +98,7 @@ export function ConductorTerminalDock({
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {gt("Terminal")}
+          {gt`Terminal`}
         </button>
         <div className="ml-auto flex min-w-0 items-center gap-1">{actions}</div>
       </div>

@@ -90,7 +90,6 @@ import {
   MenuTrigger,
 } from "./ui/menu";
 import { Button } from "./ui/button";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 import { Separator } from "./ui/separator";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { ComposerSurface } from "./chat/ComposerSurface";
@@ -431,10 +430,7 @@ const RunContextSelector = memo(function RunContextSelector({
   return (
     <Menu open={menuOpen} onOpenChange={setMenuOpen}>
       {isTitlebar ? (
-        <Tooltip>
-          <TooltipTrigger render={menuTrigger} />
-          <TooltipPopup side="bottom">{context}</TooltipPopup>
-        </Tooltip>
+        <SharedTooltipTrigger render={menuTrigger} side="bottom" label={context} />
       ) : (
         menuTrigger
       )}
