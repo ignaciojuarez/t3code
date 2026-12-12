@@ -421,11 +421,7 @@ export default function ProjectScriptsControl({
             >
               <ChevronDownIcon
                 className={
-                  isPanel
-                    ? THREAD_DETAILS_PANEL_CHEVRON_CLASS
-                    : isTitlebar
-                      ? "size-3.5"
-                      : "size-4"
+                  isPanel ? THREAD_DETAILS_PANEL_CHEVRON_CLASS : isTitlebar ? "size-3.5" : "size-4"
                 }
               />
             </SharedTooltipTrigger>

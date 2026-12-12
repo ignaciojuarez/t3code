@@ -1802,141 +1802,137 @@ export function PullRequestDetailPanel({
   // the panel, so its repository row and merge button go; the rest sits on the author line.
   const stripOwnsHeader = context === "thread" && !conductorFlags.prPanelHeaderRow;
   const headerActions = detail ? (
-            <>
-              {detail.visibility === "private" ? <PullRequestPrivateBadge /> : null}
-              {context === "page" ? (
-                <PullRequestThreadLinks
-                  display="count"
-                  environmentId={environmentId}
-                  reference={reference}
-                  url={detail.url}
-                  threadRef={null}
-                />
-              ) : null}
-              {!nativeStack && supportsStackActions && nativeStackQuery.error ? (
-                <Button variant="ghost" size="xs" onClick={nativeStackQuery.refresh}>
-                  <T>Retry stack lookup</T>
-                </Button>
-              ) : null}
-              {nativeStack ? (
-                <PullRequestStackMenu
-                  hostLabel={hostClient.label}
-                  terminology={terminology}
-                  stack={nativeStack}
-                  notice={nativeStackQuery.notice}
-                  onRetry={nativeStackQuery.error ? nativeStackQuery.refresh : undefined}
-                  reference={reference}
-                  environmentId={environmentId}
-                  shownHeadSha={shownHeadSha}
-                  onSelect={onSelectPullRequest}
-                  mergeMethod={selectedMergeMethod}
-                  stale={!nativeStackQuery.isFresh}
-                  canMerge={
-                    !queue && supportsStackActions && can("merge") && allowedMergeMethods.length > 0
-                  }
-                  canRebase={supportsStackActions && detail.viewerPermissions.stackRebase === true}
-                  canAutoMerge={
-                    !queue &&
-                    stackAutoMerge &&
-                    can("enable-auto-merge") &&
-                    allowedMergeMethods.length > 0
-                  }
-                  preferAutoMerge={checksState !== null && checksState !== "passing"}
-                  autoMergeArmed={!queue && stackAutoMerge && autoMergeArmed}
-                  canCancelAutoMerge={stackAutoMerge && can("disable-auto-merge")}
-                  onActed={() => {
-                    refreshDetail();
-                    onActed?.();
-                  }}
-                />
-              ) : null}
-              {viewerReview !== null ? (
-                <PullRequestApproveAction
-                  key={pullRequestKey}
-                  environmentId={environmentId}
-                  reference={reference}
-                  pullRequestKey={pullRequestKey}
-                  headSha={shownHeadSha}
-                  viewerReview={viewerReview}
-                  reviewsReadAt={activityQuery.dataUpdatedAt}
-                  emphasized={
-                    !approvalAdvisory &&
-                    !stackOwnsMerge &&
-                    primaryAction !== "merge" &&
-                    primaryAction !== "enable-auto-merge"
-                  }
-                  approvalAdvisory={approvalAdvisory}
-                  onFinishReview={() => setOpenReviewRequest((count) => count + 1)}
-                  onApproved={refreshDetail}
-                />
-              ) : null}
-              {stripOwnsHeader ? null : (
-              <PullRequestPrimaryAction
-                mergeBlockedReason={mergeBlockedReason}
-                pullRequestKey={pullRequestKey}
-                primaryAction={primaryAction}
-                autoMergeArmed={autoMergeArmed}
-                armedAutoMergeLabel={armedAutoMergeLabel}
-                pendingAutoMergeLabel={pendingAutoMergeLabel}
-                selectedMergeMethod={selectedMergeMethod}
-                selectedMergeMethodLabel={selectedMergeMethodLabel}
-                statePresentation={statePresentation}
-                pendingAction={pendingAction}
-                perform={perform}
-                resolveConflicts={resolveConflictsControl}
-              />
-              )}
-              {stripOwnsHeader ? null : checkoutControl}
-              <PullRequestActionsMenu
-                environmentId={environmentId}
-                reference={reference}
-                pullRequestKey={pullRequestKey}
-                detail={detail}
-                observedAt={observedAt}
-                terminology={terminology}
-                threadRef={threadRef}
-                linkThreadRef={
-                  threadRef ??
-                  (typeof composerDraftTarget === "object" ? composerDraftTarget : null)
-                }
-                onThreadPickerOpenChange={setThreadPickerOpen}
-                refreshing={refreshing}
-                refreshFromHost={refreshFromHost}
-                handoff={handoff}
-                attachesToComposer={attachTarget !== null}
-                askAboutPullRequest={askAboutPullRequest}
-                explainPullRequest={explainPullRequest}
-                canFixFindings={canFixFindings}
-                startFixFindings={startFixFindings}
-                handoffLabels={handoffLabels}
-                canWriteGuide={reviewGuidesEnabled && guideWriter.canWrite}
-                guideRunning={guideWriter.running}
-                guideWritten={guideWriter.data?.guide != null}
-                writeGuide={writeGuide}
-                pickableEnvironments={pickableEnvironments}
-                actingEnvironmentId={actingEnvironmentId}
-                onActingEnvironmentChange={selectActingEnvironment}
-                can={can}
-                autoMergeArmed={autoMergeArmed}
-                showsDraftToggle={showsDraftToggle}
-                showsMergeNow={showsMergeNow}
-                showsAutoMerge={showsAutoMerge}
-                showsMergeMethods={showsMergeMethods}
-                allowedMergeMethods={allowedMergeMethods}
-                selectedMergeMethod={selectedMergeMethod}
-                onSelectMergeMethod={selectMergeMethod}
-                showsDeleteBranch={showsDeleteBranch}
-                environmentConnected={environmentConnected}
-                canWriteSourceControl={canWriteSourceControl}
-                onMaintainerEditsSaved={refreshDetail}
-                confirmDeleteBranch={confirmDeleteBranch}
-                pendingAction={pendingAction}
-                perform={perform}
-                openOnHostText={openOnHostText}
-                copyReference={copyReference}
-              />
-            </>
-          ) : null;
+    <>
+      {detail.visibility === "private" ? <PullRequestPrivateBadge /> : null}
+      {context === "page" ? (
+        <PullRequestThreadLinks
+          display="count"
+          environmentId={environmentId}
+          reference={reference}
+          url={detail.url}
+          threadRef={null}
+        />
+      ) : null}
+      {!nativeStack && supportsStackActions && nativeStackQuery.error ? (
+        <Button variant="ghost" size="xs" onClick={nativeStackQuery.refresh}>
+          <T>Retry stack lookup</T>
+        </Button>
+      ) : null}
+      {nativeStack ? (
+        <PullRequestStackMenu
+          hostLabel={hostClient.label}
+          terminology={terminology}
+          stack={nativeStack}
+          notice={nativeStackQuery.notice}
+          onRetry={nativeStackQuery.error ? nativeStackQuery.refresh : undefined}
+          reference={reference}
+          environmentId={environmentId}
+          shownHeadSha={shownHeadSha}
+          onSelect={onSelectPullRequest}
+          mergeMethod={selectedMergeMethod}
+          stale={!nativeStackQuery.isFresh}
+          canMerge={
+            !queue && supportsStackActions && can("merge") && allowedMergeMethods.length > 0
+          }
+          canRebase={supportsStackActions && detail.viewerPermissions.stackRebase === true}
+          canAutoMerge={
+            !queue && stackAutoMerge && can("enable-auto-merge") && allowedMergeMethods.length > 0
+          }
+          preferAutoMerge={checksState !== null && checksState !== "passing"}
+          autoMergeArmed={!queue && stackAutoMerge && autoMergeArmed}
+          canCancelAutoMerge={stackAutoMerge && can("disable-auto-merge")}
+          onActed={() => {
+            refreshDetail();
+            onActed?.();
+          }}
+        />
+      ) : null}
+      {viewerReview !== null ? (
+        <PullRequestApproveAction
+          key={pullRequestKey}
+          environmentId={environmentId}
+          reference={reference}
+          pullRequestKey={pullRequestKey}
+          headSha={shownHeadSha}
+          viewerReview={viewerReview}
+          reviewsReadAt={activityQuery.dataUpdatedAt}
+          emphasized={
+            !approvalAdvisory &&
+            !stackOwnsMerge &&
+            primaryAction !== "merge" &&
+            primaryAction !== "enable-auto-merge"
+          }
+          approvalAdvisory={approvalAdvisory}
+          onFinishReview={() => setOpenReviewRequest((count) => count + 1)}
+          onApproved={refreshDetail}
+        />
+      ) : null}
+      {stripOwnsHeader ? null : (
+        <PullRequestPrimaryAction
+          mergeBlockedReason={mergeBlockedReason}
+          pullRequestKey={pullRequestKey}
+          primaryAction={primaryAction}
+          autoMergeArmed={autoMergeArmed}
+          armedAutoMergeLabel={armedAutoMergeLabel}
+          pendingAutoMergeLabel={pendingAutoMergeLabel}
+          selectedMergeMethod={selectedMergeMethod}
+          selectedMergeMethodLabel={selectedMergeMethodLabel}
+          statePresentation={statePresentation}
+          pendingAction={pendingAction}
+          perform={perform}
+          resolveConflicts={resolveConflictsControl}
+        />
+      )}
+      {stripOwnsHeader ? null : checkoutControl}
+      <PullRequestActionsMenu
+        environmentId={environmentId}
+        reference={reference}
+        pullRequestKey={pullRequestKey}
+        detail={detail}
+        observedAt={observedAt}
+        terminology={terminology}
+        threadRef={threadRef}
+        linkThreadRef={
+          threadRef ?? (typeof composerDraftTarget === "object" ? composerDraftTarget : null)
+        }
+        onThreadPickerOpenChange={setThreadPickerOpen}
+        refreshing={refreshing}
+        refreshFromHost={refreshFromHost}
+        handoff={handoff}
+        attachesToComposer={attachTarget !== null}
+        askAboutPullRequest={askAboutPullRequest}
+        explainPullRequest={explainPullRequest}
+        canFixFindings={canFixFindings}
+        startFixFindings={startFixFindings}
+        handoffLabels={handoffLabels}
+        canWriteGuide={reviewGuidesEnabled && guideWriter.canWrite}
+        guideRunning={guideWriter.running}
+        guideWritten={guideWriter.data?.guide != null}
+        writeGuide={writeGuide}
+        pickableEnvironments={pickableEnvironments}
+        actingEnvironmentId={actingEnvironmentId}
+        onActingEnvironmentChange={selectActingEnvironment}
+        can={can}
+        autoMergeArmed={autoMergeArmed}
+        showsDraftToggle={showsDraftToggle}
+        showsMergeNow={showsMergeNow}
+        showsAutoMerge={showsAutoMerge}
+        showsMergeMethods={showsMergeMethods}
+        allowedMergeMethods={allowedMergeMethods}
+        selectedMergeMethod={selectedMergeMethod}
+        onSelectMergeMethod={selectMergeMethod}
+        showsDeleteBranch={showsDeleteBranch}
+        environmentConnected={environmentConnected}
+        canWriteSourceControl={canWriteSourceControl}
+        onMaintainerEditsSaved={refreshDetail}
+        confirmDeleteBranch={confirmDeleteBranch}
+        pendingAction={pendingAction}
+        perform={perform}
+        openOnHostText={openOnHostText}
+        copyReference={copyReference}
+      />
+    </>
+  ) : null;
 
   return (
     <div className="relative flex h-full min-h-0 w-full flex-col bg-background">
