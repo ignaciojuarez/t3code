@@ -2424,18 +2424,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         {conductorFlags.composerMicButton ||
         speechInput.state.phase !== "idle" ||
         speechDownload !== null ? (
-        <ComposerSpeechControls
-          floatingStatus
-          download={speechDownload}
-          state={speechInput.state}
-          shortcutLabel={dictationShortcutLabel}
-          disabled={dictationDisabled || speechInput.busyElsewhere}
-          onStart={() => void speechInput.start()}
-          onPrewarm={speechInput.prewarm}
-          onStop={() => void speechInput.stop()}
-          onCancel={() => speechInput.cancel()}
-          onSkipPostProcessing={() => speechInput.skipPostProcessing()}
-        />
+          <ComposerSpeechControls
+            floatingStatus
+            download={speechDownload}
+            state={speechInput.state}
+            shortcutLabel={dictationShortcutLabel}
+            disabled={dictationDisabled || speechInput.busyElsewhere}
+            onStart={() => void speechInput.start()}
+            onPrewarm={speechInput.prewarm}
+            onStop={() => void speechInput.stop()}
+            onCancel={() => speechInput.cancel()}
+            onSkipPostProcessing={() => speechInput.skipPostProcessing()}
+          />
         ) : null}
       </>
     ) : null;
