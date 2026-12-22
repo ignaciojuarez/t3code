@@ -78,18 +78,19 @@ If the lockfile is stale, run `pnpm install` and commit `pnpm-lock.yaml` as
 `packageManagerDependencies` even with `--frozen-lockfile`; when that is the only lockfile change,
 discard it with `git checkout pnpm-lock.yaml`.
 
-Typecheck the packages the fork touches, from each package directory:
+Check the files the fork touches (format, lint and types in one pass), then run its tests:
 
 ```sh
-(cd apps/web && pnpm exec vp run typecheck 2>&1 | grep -E ' - error ')
-(cd apps/desktop && pnpm exec vp run typecheck 2>&1 | grep -E ' - error ')
-(cd packages/shared && pnpm exec vp run typecheck 2>&1 | grep -E ' - error ')
+git diff --name-only --diff-filter=AM <new-tag> -- 'apps/*.ts' 'apps/*.tsx' 'packages/*.ts' 'packages/*.tsx' \
+  | xargs pnpm exec vp run check 2>&1 | grep -E '^\s+x |,-\[|Found '
 (cd apps/desktop && pnpm exec vp test run src/conductor)
-(cd apps/web && pnpm exec vp test run src/conductor)
+(cd apps/web && pnpm exec vp test run src/conductor src/rightPanelStore.test.ts)
 ```
 
-No output from the grep means no errors. Fix what breaks, usually a hook-in whose upstream API
-moved, and commit each fix as `fix(conductor): <what> for <tag>`. Do not run repo-wide checks.
+Formatting errors stop the check before types run, so fix those with `pnpm exec vp fmt <files>`
+first. The packages have no `typecheck` script any more. Fix what breaks, usually a hook-in whose
+upstream API moved, and commit each fix as `fix(conductor): <what> for <tag>`. Do not run
+repo-wide checks. The `no-mock-soup-in-tests` hits in the fork's own tests are known.
 
 For a fuller pass over everything the fork touches, `pnpm exec vp run check:changed <new-tag>`
 runs format, lint, knip, typecheck, and the tests beside changed files. Browser tests need
