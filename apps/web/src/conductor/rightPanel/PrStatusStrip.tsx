@@ -52,7 +52,6 @@ import { isElectron } from "~/env";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { usePullRequestChecksRefresh } from "~/hooks/usePullRequestChecksRefresh";
 import { useThreadRouteRef } from "~/hooks/useThreadRouteTarget";
-import { m } from "~/i18n/messages";
 import { cn, randomUUID } from "~/lib/utils";
 import { useProject, useQuietThreadShell, useServerConfigs } from "~/state/entities";
 import { pullRequestEnvironment } from "~/state/pullRequests";
@@ -245,7 +244,10 @@ export function PrStatusStrip({
         : status === "ahead"
           ? gt`Ahead by ${plural(
               { count: aheadCount },
-              { one: part`${{ count: aheadCount }} commit`, other: part`${{ count: aheadCount }} commits` },
+              {
+                one: part`${{ count: aheadCount }} commit`,
+                other: part`${{ count: aheadCount }} commits`,
+              },
             )}`
           : status === "ready"
             ? gt`Ready to merge`
@@ -291,7 +293,8 @@ export function PrStatusStrip({
           type: "error",
           title: gt`Action failed`,
           description:
-            thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`An error occurred.`,
+            thrownErrorMessage(squashAtomCommandFailure(result), messages) ??
+            gt`An error occurred.`,
           data: { threadRef },
         }),
       );
@@ -380,9 +383,7 @@ export function PrStatusStrip({
           onClick={() => setConfirmingMerge(true)}
         >
           <PullRequestGlyph.merged aria-hidden className="size-3.5" />
-          {actionPending
-            ? gt`Merging...`
-            : gt({ context: "verb, merges a pull request" })`Merge`}
+          {actionPending ? gt`Merging...` : gt({ context: "verb, merges a pull request" })`Merge`}
         </button>
       ) : null}
       <AlertDialog open={confirmingMerge} onOpenChange={setConfirmingMerge}>

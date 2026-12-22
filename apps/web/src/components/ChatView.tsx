@@ -4182,6 +4182,8 @@ export default function ChatView(props: ChatViewProps) {
           placement="dock"
           activeThreadKey={activeThreadKey}
           activeTerminalOpen={terminalOpenForDock}
+          onTerminalOpenChange={setTerminalOpenStable}
+          toggleShortcutLabel={toggleTerminalShortcutLabel ?? undefined}
           composerHeight={0}
           launchContext={activeTerminalLaunchContext ?? null}
           splitShortcutLabel={splitTerminalShortcutLabel ?? undefined}
@@ -4299,7 +4301,8 @@ export default function ChatView(props: ChatViewProps) {
                 {...(draftId ? { draftId } : {})}
                 forceNewWorktree={multipleModelSelections !== null}
                 isGitRepo={isGitRepo}
-                envLocked={envLocked}
+                envLocked={workspaceLocked}
+                machineLocked={machineLocked}
                 envMode={envMode}
                 onEnvModeChange={onEnvModeChangeStable}
                 startFromOrigin={startFromOrigin}
@@ -4308,7 +4311,7 @@ export default function ChatView(props: ChatViewProps) {
                 autoEnvironmentLabel={autoEnvironmentLabel}
                 onAutoEnvironment={
                   draftId &&
-                  !envLocked &&
+                  !machineLocked &&
                   canAutoBalanceEnvironments &&
                   loadBalancingSettings.loadBalancingEnabled
                     ? onAutoEnvironmentStable

@@ -27,6 +27,7 @@ import { Button } from "~/components/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "~/components/ui/popover";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import type { DraftId } from "~/composerDraftStore";
+import { shortcutLabelForCommand } from "~/keybindings";
 import { useProject, useServerConfigs } from "~/state/entities";
 
 import { MAX_AGENT_DOTS, agentDotColor } from "./agentDots";
@@ -41,6 +42,7 @@ interface ConductorTopBarActionsProps {
   readonly forceNewWorktree: boolean;
   readonly isGitRepo: boolean;
   readonly envLocked: boolean;
+  readonly machineLocked: boolean;
   readonly envMode: EnvMode;
   readonly onEnvModeChange: (mode: EnvMode) => void;
   readonly startFromOrigin: boolean;
@@ -97,6 +99,7 @@ export function ConductorTopBarActions(props: ConductorTopBarActionsProps) {
           showGitControls={props.isGitRepo}
           forceNewWorktree={props.forceNewWorktree}
           envLocked={props.envLocked}
+          machineLocked={props.machineLocked}
           envMode={props.envMode}
           onEnvModeChange={props.onEnvModeChange}
           startFromOrigin={props.startFromOrigin}
@@ -109,7 +112,10 @@ export function ConductorTopBarActions(props: ConductorTopBarActionsProps) {
         {props.showOpenInPicker ? (
           <OpenInPicker
             displayMode="panel"
-            keybindings={props.keybindings}
+            openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
+              props.keybindings,
+              "editor.openFavorite",
+            )}
             environmentId={props.environmentId}
             availableEditors={props.availableEditors}
             openInCwd={props.gitCwd}

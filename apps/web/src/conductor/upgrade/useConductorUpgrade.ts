@@ -14,11 +14,10 @@ import type {
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
 import { useNavigate } from "@tanstack/react-router";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../../components/ui/toast";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
-import { m } from "../../i18n/messages";
 import { newMessageId, newProjectId, newThreadId } from "../../lib/utils";
 import { resolveProjectDefaultProviderModelSelection } from "../../providerInstances";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
@@ -41,6 +40,7 @@ import {
 function useUpgradeCommands() {
   return {
     gt: useGT(),
+    messages: useMessages(),
     navigate: useNavigate(),
     openDraft: useNewThreadHandler(),
     createProject: useAtomCommand(projectEnvironment.create, { reportFailure: false }),
@@ -168,7 +168,8 @@ async function launchUpgradeThread(commands: UpgradeCommands, version: string) {
       stackedThreadToast({
         type: "error",
         title: gt`Could not start the fork upgrade`,
-        description: thrownErrorMessage(error, m) ?? gt`An unexpected error occurred.`,
+        description:
+          thrownErrorMessage(error, commands.messages) ?? gt`An unexpected error occurred.`,
       }),
     );
     if (projectRef !== null) await commands.openDraft(projectRef, { prompt }).catch(() => null);

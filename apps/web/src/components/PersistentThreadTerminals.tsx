@@ -237,7 +237,9 @@ export const PersistentThreadTerminalDrawer = memo(function PersistentThreadTerm
             "[[data-panel-animations=true]_&]:starting:grid-rows-[0fr]!",
         )}
       >
-        <div className={cn("min-h-0 overflow-clip", placement === "dock" && "flex flex-1 flex-col")}>
+        <div
+          className={cn("min-h-0 overflow-clip", placement === "dock" && "flex flex-1 flex-col")}
+        >
           <ThreadTerminalDrawer
             mode={placement === "dock" ? "panel" : "drawer"}
             threadRef={threadRef}

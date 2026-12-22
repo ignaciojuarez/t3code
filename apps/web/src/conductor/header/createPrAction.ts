@@ -1,8 +1,8 @@
 import type { VcsStatusResult } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
 import type { GitQuickAction } from "~/components/GitActionsControl.logic";
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 
 /**
  * The top bar's only git action, Conductor style: always "Create PR". With uncommitted work it
@@ -14,7 +14,7 @@ export function resolveConductorCreatePrAction(
   gitStatus: VcsStatusResult | null,
   isBusy: boolean,
   hasPrimaryRemote: boolean,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): GitQuickAction | null {
   if (gitStatus?.pr?.state === "open") return null;
   const label = resolve(msg({ context: "button, opens a pull request" })`Create PR`);
